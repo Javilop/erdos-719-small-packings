@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper and the exact verification revision."
+title: "Face covers for packings of size at most eight"
+authors:
+  - family-names: Lopez
+    given-names: Javi
+type: software
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/Javilop/erdos-719-small-packings"
+date-released: 2026-12-17
+preferred-citation:
+  type: unpublished
+  title: "Face covers for packings of size at most eight"
+  authors:
+    - family-names: Lopez
+      given-names: Javi
+  year: 2026
+  url: "https://github.com/Javilop/erdos-719-small-packings/blob/main/paper.pdf"

@@ -1,0 +1,60 @@
+name: Check the finite certificate
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Hashes and worked example
+        run: |
+          set -euo pipefail
+          mkdir results
+          git rev-parse HEAD | tee results/revision.txt
+          sha256sum --check SHA256SUMS
+          python3 -B ci/example.py | tee results/example.txt
+      - name: Enumerate the packings and check every local implication
+        run: |
+          set -euo pipefail
+          g++ --version
+          g++ -std=c++20 -O3 -march=native -pthread src/verify.cpp -o verify
+          ./verify levels.txt 4 | tee results/replay.txt
+      - name: Reject five modified certificates
+        run: |
+          set -euo pipefail
+          python3 -B ci/negative.py ./verify levels.txt 4 | tee results/negative.txt
+      - name: Regenerate the certificate with a separate program
+        run: |
+          set -euo pipefail
+          clang++ --version
+          clang++ -std=c++20 -O3 -march=native -pthread src/generate.cpp -o generate
+          ./generate 4 | tee results/generate.txt
+          cmp generated.txt levels.txt
+          sha256sum levels.txt generated.txt | tee results/hashes.txt
+      - name: Verification report
+        run: |
+          set -euo pipefail
+          {
+            echo '## Face covers for packings of size at most eight'
+            echo
+            echo "Commit $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID"
+            echo
+            echo 'The C++ verifier checked the finite certificate. Regeneration matched byte for byte.'
+            echo '~~~text'
+            cat results/example.txt results/replay.txt results/negative.txt results/hashes.txt
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: finite-checks
+          path: results/
+          retention-days: 30

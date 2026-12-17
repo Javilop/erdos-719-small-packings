@@ -1,0 +1,378 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=27mm,right=27mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\definecolor{ink}{HTML}{182E42}
+\definecolor{sea}{HTML}{006355}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={Face covers for packings of size at most eight},pdfauthor={Javi Lopez}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\F}{\mathcal F}
+\newcommand{\M}{\mathcal M}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\repo}{\href{https://github.com/Javilop/erdos-719-small-packings}{\texttt{github.com/Javilop/erdos-719-small-packings}}}
+\newcommand{\heading}[1]{\par\noindent{\color{sea}\bfseries #1}\enspace}
+\newcommand{\sect}[2]{\par\medskip{\color{sea}\large\bfseries #1\quad #2}\par\nopagebreak\smallskip}
+\newcommand{\markref}[1]{\textbf{\color{sea}#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\textsc{Erdős Problem 719}}
+\fancyhead[R]{\small\color{ink}Packings of size at most eight}
+\fancyfoot[L]{\small\color{ink}Javi Lopez\quad /\quad 17 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\clubpenalty=10000\widowpenalty=10000\raggedbottom
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathbb E}
+\newcommand{\K}{K_{r+1}^{(r)}}
+\newcommand{\ol}{\mathbin{\backslash}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\pt}{\mathcal P}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\contact}{\mathcal G}
+\begin{document}
+{\fontsize{21}{26}\selectfont\bfseries\color{ink}
+Face covers for packings of size at most eight\par}
+\vspace{2mm}
+{\large Javi Lopez}\hfill 17 December 2026\par
+\medskip
+\heading{Abstract}
+For any finite family of four-sets in which at most eight members can
+be chosen with no shared triple, we prove that the minimum number of
+triples covering the family is at most three times this packing number.
+We give a computer-assisted proof by choosing a maximum packing of
+minimum level. The level depends only on small intersection counts.
+This constrains the one-member exchanges available to the packing.
+A link argument gives the Erdős--Sauer decomposition bound in every
+uniformity $r\ge 3$ under a local packing condition, with no bound on
+the number of vertices.
+
+\sect{1}{The packing bound}
+For a finite family $\F$ of $k$-sets, a \emph{face} is a $(k-1)$-set.
+Two members touch if they share a face. In particular a member touches
+itself. Write $\nu(\F)$ for the largest size of a subfamily in which
+distinct members do not touch and $\tau(\F)$ for the least size of a
+collection of faces such that every member contains at least one.
+We call the subfamily a packing and the collection a cover.
+
+\heading{Theorem 1}
+If $k=4$ and $\nu(\F)\le 8$, then $\tau(\F)\le 3\nu(\F)$.
+
+The constant is sharp, even at each positive packing size in the stated
+range. On five points take all five four-sets. Any triple lies in two
+members and any two members share a triple, so the two parameters are
+$1$ and $3$. Take disjoint copies.
+
+The conjectured factor for general $k$ is $\lceil(k+1)/2\rceil$
+in the framework of Aharoni and Zerbib~\cite{az}. Parker~\cite{par}
+proved this for packing numbers at most three. We extend the range
+through eight at $k=4$. For larger $k$ our conclusion uses the factor
+$k-1$, which is weaker than the conjectured factor.
+
+The proof of Theorem~1 is in Sections 3--6. A certificate assigns
+positive levels to $88\,899$ signatures. Unlisted signatures have
+level zero. The verifier regenerates the packing configurations and
+checks the local implications with this table as its only data input.
+The source, table, verifier and separate search program are at
+\begin{center}\repo.\end{center}
+
+\newpage
+\sect{2}{Ordered links and the decomposition problem}
+Linearly order the ground set. For each $(k-4)$-set $X$ define
+\[
+  \LL_X=\{A: |A|=4,\ X\cup A\in\F,\ x<a\text{ for every }x\in X,\ a\in A\}.
+\]
+Thus $\LL_\varnothing=\F$ for $k=4$. Split $\LL_X$ into components
+by joining distinct members that share a triple. We impose the condition
+\[
+  \nu(\C)\le 8\qquad\text{for every component $\C$ of every $\LL_X$.} \tag{1}
+\]
+It suffices that $\nu(\F)\le 8$, since adjoining $X$ preserves a packing
+of $\LL_X$. Condition (1) is hereditary under removal of members and
+restriction to a smaller ordered ground set. Neither operation merges
+components.
+
+\heading{Theorem 2}
+Let $k\ge4$. If some ordering satisfies (1), then
+$\tau(\F)\le (k-1)\nu(\F)$.
+
+\begin{proof}
+We use the link reduction of Davis and collaborators~\cite{dav},
+keeping the order to preserve (1). Induct first on $k$ and then on
+the number of ground points. For $k=4$ apply Theorem~1 in each
+component. Packings combine across components. The empty family is
+immediate. For $k>4$ choose the first point $v$ and form
+$L=\{A\ol\{v\}:v\in A\in\F\}$. Condition (1) holds for $L$ because
+its ordered links are those indexed by $X$ containing $v$ in $\F$.
+
+Choose a maximum packing $P$ of $L$, of size $p$. Adjoin $v$ to each
+face of a cover of $L$ of size at most $(k-2)p$. Also buy the $p$
+members of $P$ themselves as faces. The remaining family $R$ avoids
+$v$ and contains no member having a face in $P$. Thus any packing
+of $R$ can be combined with the sets $\{v\}\cup B$ for $B\in P$.
+In particular $p+\nu(R)\le\nu(\F)$. Covering $R$ by induction gives
+a total cost at most $(k-1)(p+\nu(R))$.
+\end{proof}
+
+\heading{Corollary 3 (Erdős--Sauer, Problem 719)}
+For the problem posed in~\cite{er}, let $H$ be a simple $r$-uniform hypergraph on $n$ vertices, $r\ge3$.
+Let $\F$ consist of the vertex sets of the copies of $\K$ in $H$.
+If (1) holds for $k=r+1$, the edges of $H$ can be partitioned into at
+most $\ex_r(n,\K)$ parts, each a single edge or a copy of $\K$.
+
+\begin{proof}
+Deleting a cover chosen from the edges of $H$ leaves a simplex-free
+hypergraph, so $|E(H)|-r\nu(\F)\le \ex_r(n,\K)$ by Theorem~2.
+Use a maximum edge-disjoint packing of simplices and then all leftover
+edges singly. This uses exactly $|E(H)|-r\nu(\F)$ parts.
+\end{proof}
+
+\newpage
+\sect{3}{Maximum packings in a smallest counterexample}
+Suppose Theorem~1 fails. Fix a counterexample of smallest packing
+number $m$. The case $m=0$ is immediate. For $m=1$ all members
+touch each other. Relative to a fixed member $U$, every other member
+is $(U\ol\{x\})\cup\{v\}$ for $x\in U$ and $v\notin U$. If all omit
+the same $x$, one face suffices. If two omit different elements, their
+outside point must coincide. Every other member besides $U$ then has
+the same outside point, by comparison with one of those two members.
+Hence the family lies on five points and three faces suffice. In
+particular $2\le m\le 8$.
+
+Fix \emph{any} maximum packing $P=(U_1,\ldots,U_m)$. Call its
+members rows. Every member of $\F$ touches a row by maximality.
+The graph $\contact(P)$ on rows joins $i,j$ for $|U_i\cap U_j|=2$.
+
+\heading{Connectedness}
+A member touching two rows forces them to be adjacent, because
+it contains three points of each and the rows share at most two.
+Thus each member touches rows in just one component. The subfamily
+assigned to a component of size $b$ has packing number exactly $b$.
+Indeed its rows witness $b$, and any packing there combines with all
+rows outside that component. If there are several components,
+minimality gives covers of total size at most $3m$. So $\contact(P)$
+is connected.
+
+\heading{Private members}
+A member distinct from the rows touching just row $i$ is private at
+$i$. Write it as
+\[
+  U_i-x+v=(U_i\ol\{x\})\cup\{v\}.
+\]
+Two private members at $i$ touch, since otherwise replacing $U_i$ by
+both would enlarge $P$. As in the case $m=1$, all private members at
+$i$ either omit the same point or use a common outside point. These
+are the basic packing observations used by Parker~\cite{par}.
+
+\heading{Connectors}
+If a member touches rows $i$ and $j$, it contains the two common
+points, one point of $U_i\ol U_j$ and one of $U_j\ol U_i$. Conversely
+each of these four choices touches both rows. Call every such set
+a connector, whether or not it belongs to $\F$. We record every
+row it touches. There are at most $4\binom m2$ distinct connectors.
+
+\heading{Paying a label}
+At row $i$, buying label $x\in U_i$ means using the triple
+$U_i\ol\{x\}$. A connector touching $i$ is covered there by buying
+the label of its unique omitted point. It is enough to buy one such
+label at any of its incident rows. We account for private members
+separately, so extra triples used for them need never be credited
+against a connector.
+
+\heading{Example}
+Write $2468$ for $\{2,4,6,8\}$. In the packing
+$2468,1357,1256,1234$, every connector touches one of the last two
+rows, as the first two are disjoint. Buying all four labels in each
+of the last two rows therefore settles all connectors at cost eight.
+The question for this choice of labels is how much it costs to cover
+the first two rows and their private members. The level test below
+bounds this additional cost by two.
+
+\newpage
+\sect{4}{Levels and costs}
+For a packing of size $m\le8$ let $d_{i,t}$ count the other rows that
+meet row $i$ in $t$ points. Its signature is the sorted list
+\[
+  \sigma(P)=\operatorname{sort}\bigl(8d_{i,2}+d_{i,1}:1\le i\le m\bigr).
+\]
+Choose any integer function $h$ of $m$ and the signature. Of all maximum
+packings of our counterexample choose one of minimum level $h(P)$.
+
+For each $v\notin U_i$ put $x\in D_i(v)$ if replacing row $i$ by
+$U_i-x+v$ gives a packing $P'$ of level $h(P')\ge h(P)$. Every
+actual private member gives this kind of replacement. The criteria
+use only incidences with the other rows, so one fresh point suffices
+for all $v$ outside the union of $P$. We may include this possibility
+even when the ground set has no unused point. Enlarging $D_i(v)$
+can only increase the following upper bound.
+
+\heading{Local cost}
+For a set $B\subseteq U_i$ of purchased labels and $b=|B|$, put
+\[
+  c_i(B)=\max\left\{1,\ b,\ \max_{v\notin U_i}
+  \left(b+\left\lceil\frac{|D_i(v)\ol B|+\mathbf{1}_{\{b=0\}}}2
+                      \right\rceil\right)\right\}. \tag{2}
+\]
+This covers the cost of the $b$ purchases, the row itself and its
+private members. With no private members use one face if $b=0$.
+If all private members omit the same $x$, buy its label if needed.
+Whenever $x$ is unpaid and occurs, the inner maximum allows the extra
+purchase. Otherwise the private members have a common outside point
+$v$. After the purchases at most $|D_i(v)\ol B|$ remain, together
+with $U_i$ if $b=0$. Pair the remaining members on these five points,
+using one shared triple per pair and any triple for a singleton.
+This proves (2). In particular any two purchased labels cost at most
+three in all, even if $D_i(v)=U_i$ for every $v$.
+
+\heading{Two sufficient checks}
+Either of the following contradicts minimality.
+\begin{enumerate}
+\item Some row $i$ can buy all labels required by its incident
+connectors at cost at most three. This covers every member touching
+$U_i$. The subfamily left has packing number at most $m-1$, since
+$U_i$ can be added to any of its packings.
+\item One can buy $B_i$ at every row so that all connectors are
+covered and $\sum_i c_i(B_i)\le3m$. This covers the entire family.
+\end{enumerate}
+When all intersections of a row with its neighbours are the same
+pair, buying the two complementary labels gives the first check.
+Consequently at every row the union of the intersections with its
+neighbours has size at least three. In particular every row has
+at least two neighbours.
+
+For the example in Section 3, the signature is $(16,16,24,24)$ of
+level one. For row $2468$, the only possible omissions for outside
+points $1,3,5,7$ and a fresh point are respectively $2,4,6,8,8$,
+by the table in Section 5. The same holds after interchanging each
+odd point with the next even point for row $1357$. Thus both empty
+purchases cost one by (2), and the total bound is ten.
+
+\newpage
+\sect{5}{The finite certificate}
+The data file \texttt{levels.txt} gives a function $h$. Each line
+records $m$, the signature read as a base-64 integer in nondecreasing
+digit order (most significant first), and a positive level. Digits
+are at most $56$. All other levels are zero. At level zero the verifier
+simply uses $D_i(v)=U_i$, an allowed overestimate.
+
+\heading{Finite check}
+With this function, every connected packing on two through eight
+rows satisfies at least one of the checks in Section 4, using only
+the possible replacements defined there.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Rows & Packings checked & Positive signatures & Highest level\\
+\midrule
+2 & 1 & 0 & 0\\
+3 & 6 & 0 & 0\\
+4 & 39 & 3 & 1\\
+5 & 568 & 25 & 2\\
+6 & $17\,421$ & 334 & 2\\
+7 & $897\,273$ & $4\,808$ & 4\\
+8 & $11\,098\,702$ & $83\,729$ & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last line counts selected presentations, which can include
+duplicates. Here is why the selection is sufficient.
+
+\heading{Generation through seven rows}
+A connected graph on at least two vertices has a removable vertex,
+meaning that deletion leaves a connected graph. Take a leaf of a
+spanning tree. Reversing such deletions builds a packing from a single
+row, adding a four-set sharing exactly two points with at least one
+old row and at most two with each. Each step adds at most two new
+points. The verifier tries all choices of old points, adjoining as
+many consecutive fresh points as necessary. Thus $m$ rows require
+at most $2m+2$ points.
+
+Up to seven rows we identify equal incidence matrices up to row and
+column permutations. For a fixed row order sort the columns as binary
+vectors and pad with zero columns to length 16. Order rows by the
+multiset of their point degrees, with the signature digit as a second
+key. Try every permutation within ties and keep the least column list.
+Equal lists imply isomorphic packings by construction. Even keeping
+multiple representatives of a type would be harmless.
+
+\heading{The eighth row}
+The final observation of Section 4 lets us skip a packing whenever a
+row uses fewer than three points in its intersections with neighbours.
+Otherwise a new row introduces at most one new point. Among removable
+rows choose one maximizing its signature digit in the full graph.
+Deleting it gives a connected seven-row parent. Thus it suffices to
+extend every such parent, keeping a presentation when its final row
+attains that maximum. The verifier tests removability by graph search.
+Both the level and the local conclusions are invariant under renaming.
+
+\newpage
+\sect{6}{Verification and conclusion}
+The verifier is \texttt{src/verify.cpp}. For each retained presentation
+it builds one clause per connector by adding a point to a face of a row.
+The point must belong to another touched row, necessarily a neighbour.
+Only the first incident row records the clause, with one label for
+each row touched. There are at most $112$ clauses on at most $32$
+labels. All point sets use at most $17$ points in these presentations.
+The dummy point has index 21 with indexing from zero.
+
+For a proposed replacement, update each affected intersection count
+and compare the resulting level with the original. The first check
+can succeed immediately with two labels. With three labels, it
+suffices to check that the one unpaid omission has no possible
+replacement. Otherwise compute (2) for the 16 label subsets of each
+row. The second check branches on a clause still unmet, buying one
+of its labels. At each successful leaf the verifier checks the sum
+of the costs afresh and tests every clause against the final labels.
+Only a witnessed success can discharge a presentation. Failure of
+either search heuristic to find a valid choice cannot give a positive
+certificate.
+
+Compiling with C++20 and running the commands below gives the counts
+in Section 5 and a successful local check in every case. The finite
+check contradicts the choice of a minimum-level maximum packing of
+a smallest counterexample. This proves Theorem~1.
+\begin{center}\small
+\begin{tabular}{l}
+\texttt{c++ -O3 -std=c++20 -pthread src/verify.cpp -o verify}\\
+\texttt{./verify levels.txt 4}
+\end{tabular}
+\end{center}
+
+\heading{How the table was found}
+A separate program first tries two labels per row. In each positive
+round it permits replacements whose signatures are still represented
+at the start of the round, then removes presentations passing either
+check. We assign a signature its last round of presence. The verifier
+uses the resulting integers directly, so correctness does not depend
+on the search program or the history of the rounds.
+
+\heading{AI use}
+Javi Lopez directed this work. OpenAI Codex was used extensively to
+develop the argument, search the literature, write and test the code,
+and prepare the manuscript.
+
+\begingroup\small
+\begin{thebibliography}{4}
+\setlength{\itemsep}{2pt}
+\bibitem{az} R. Aharoni and S. Zerbib.
+\href{https://arxiv.org/abs/1611.07497}{A generalization of Tuza's conjecture}.
+arXiv:1611.07497.
+\bibitem{dav} C. Davis and contributors.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/9a18b679ae4035ffba65a6470a998b47b4fe9e46/research/erdos-719-clique-decomposition/LINK-REDUCTION.md}{A link reduction and necessary conditions for Erdős--Sauer}.
+Research note, revision \texttt{9a18b67}, 12 December 2026.
+\bibitem{er} P. Erdős.
+\href{https://users.renyi.hu/~p_erdos/1981-16.pdf\#page=8}{On the combinatorial problems which I would most like to see solved}.
+Combinatorica \textbf{1} (1981), 25--42, Section IV.3.
+\bibitem{par} A. Parker.
+\href{https://arxiv.org/abs/2406.06501}{New bounds on a generalization of Tuza's conjecture}.
+Electron. J. Combin. \textbf{32} (2025), P2.20.
+\end{thebibliography}
+\endgroup
+\end{document}
