@@ -1,6 +1,6 @@
 # Face covers for packings of size at most eight
 
-[Javi Lopez](https://github.com/Javilop) · 17 December 2026 · [Read the paper](paper.pdf) · [Verification runs](https://github.com/Javilop/erdos-719-small-packings/actions/workflows/verify.yml)
+[Javi Lopez](https://github.com/Javilop) · 17 December 2026 · [Read the paper](paper.pdf) · [C++ runs](https://github.com/Javilop/erdos-719-small-packings/actions/workflows/verify.yml) · [Lean and C++ runs](https://github.com/Javilop/erdos-719-small-packings/actions/workflows/lean.yml)
 
 Let $F$ be any finite family of four-element sets. Write $\nu$ for the largest number of members one can select with no shared triple and $\tau$ for the least number of triples that cover all members by containment.
 
@@ -49,6 +49,39 @@ cmp generated.txt levels.txt
 ```
 
 The [workflow](.github/workflows/verify.yml) runs both paths. To typeset the paper from [source](paper.tex) run `tectonic paper.tex`.
+
+## Lean verification and its precise scope
+
+The formalization separates the infinite reduction from the computer enumeration. [Consequences.lean](formal/Consequences.lean) gives four entry points in `Sauer.Small`.
+
+| Lean theorem | Scope | Additional proof input |
+| --- | --- | --- |
+| `four_sets_of_check` | Theorem 1 for arbitrary four-set families | Existence of a passing table for the eight-row check |
+| `erdos_719_of_check` | Ordered links in Section 2 | Same finite check |
+| `erdos_719_packing_of_check` | At most eight edge-disjoint simplices | Same finite check |
+| `erdos_719_through_three` | At most three in each ordered component | None beyond the stated mathematical hypotheses |
+
+The predicate [`FiniteCheck 8 t`](formal/FiniteDomain.lean) concerns only packings of four to eight rows on `Fin 18`. The table reads the [histogram of signature digits](formal/Signature.lean). This is equivalent to supplying the sorted digits. The computational check is carried out by the standalone C++ verifier. Its execution and its correspondence to the predicate are outside Lean. The Lean results for eight therefore retain the displayed hypothesis, even when their axiom reports contain only standard axioms.
+
+The [reduction](formal/MinimumLevel.lean) uses [one-row exchanges](formal/Rotations.lean), [private cover costs](formal/RowPrice.lean), [the two cover tests](formal/LocalCovers.lean) and [the support bound](formal/BoundPoints.lean). A connected packing surviving the one-row check uses at most $2m+1$ points. A [relabeling](formal/Pullback.lean) reserves one further point for all fresh replacements. [OrderedTransfer.lean](formal/OrderedTransfer.lean) contains the passage to higher ranks. [BuyTwo.lean](formal/BuyTwo.lean) handles at most three rows by an orientation.
+
+To reproduce the Lean checks in a fresh checkout, use Python 3.10 or later, Git, Bash and Elan with the pinned Lean 4.33.1 toolchain. The dependency fetcher expects an empty package directory.
+
+```bash
+python3 -B ci/upstream.py --upstream
+export MATHLIB_NO_CACHE_ON_UPDATE=1
+python3 -B ci/fetch.py
+cd formal
+lake exe cache get $(cat MathlibModules.txt)
+lake build --wfail
+lake env lean -DwarningAsError=true Audit.lean > ../axioms.txt
+python3 -B ../ci/upstream.py --axioms ../axioms.txt
+lake env leanchecker --fresh -v Audit
+cd ..
+python3 -B ci/negative-lean.py
+```
+
+The [combined workflow](.github/workflows/lean.yml) checks 115 axiom reports, six deliberately altered Lean statements or proofs, and the five definitions from Formal Conjectures. It runs the C++ verification in a separate job on the same revision.
 
 ## Credits
 

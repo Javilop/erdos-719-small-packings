@@ -1,0 +1,106 @@
+name: Lean reductions and C++ certificate
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  formal:
+    name: Lean reductions to Fin 18
+    timeout-minutes: 55
+    runs-on: ubuntu-24.04
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check revision, hashes and upstream statement
+        run: |
+          set -euo pipefail
+          mkdir results
+          git rev-parse HEAD | tee results/revision.txt
+          sha256sum --check SHA256SUMS
+          python3 -B ci/upstream.py --upstream | tee results/statement.txt
+      - name: Install Lean 4.33.1
+        run: bash ci/install-lean.sh
+      - name: Pinned dependencies and Mathlib imports
+        run: |
+          set -euo pipefail
+          python3 -B ci/fetch.py
+          cd formal
+          lean --version
+          mapfile -t libs < MathlibModules.txt
+          lake exe cache get "${libs[@]}" || lake exe cache get "${libs[@]}"
+      - name: Build every project module and inspect axioms
+        working-directory: formal
+        run: |
+          set -euo pipefail
+          lake build --wfail | tee ../results/build.txt
+          lake env lean -DwarningAsError=true Audit.lean | tee ../results/axioms.txt
+          python3 -B ../ci/upstream.py --axioms ../results/axioms.txt
+      - name: Six edits that must fail in Lean
+        run: |
+          set -euo pipefail
+          python3 -B ci/negative-lean.py | tee results/negative-lean.txt
+      - name: Replay the Lean reductions in a fresh kernel
+        working-directory: formal
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh -v Audit 2>&1 | tee ../results/lean-replay.txt
+          echo "Exit status 0" >> ../results/lean-replay.txt
+      - name: Summarise the formal scope
+        run: |
+          set -euo pipefail
+          {
+            echo '## Lean reductions to the explicit finite check'
+            echo
+            echo "Commit $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID"
+            echo
+            echo 'The eight-row results take the finite predicate on Fin 18 as a hypothesis. The C++ job checks the combinatorics separately. The three-row result has no such hypothesis.'
+            echo '~~~text'
+            cat results/statement.txt results/negative-lean.txt results/axioms.txt
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Lean logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-reductions
+          path: results/
+          retention-days: 30
+  verify:
+    name: Standalone finite verification in C++
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the same certificate and run the controls
+        run: |
+          set -euo pipefail
+          mkdir results
+          git rev-parse HEAD | tee results/revision.txt
+          sha256sum --check SHA256SUMS
+          python3 -B ci/example.py | tee results/example.txt
+          g++ -O3 -march=native -std=c++20 -pthread src/verify.cpp -o verify
+          ./verify levels.txt 4 | tee results/replay.txt
+          python3 -B ci/negative.py ./verify levels.txt 4 | tee results/negative.txt
+          {
+            echo '## Independent C++ check'
+            echo
+            echo "Commit $GITHUB_SHA"
+            echo '~~~text'
+            cat results/example.txt results/replay.txt results/negative.txt
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload finite logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: finite-replay
+          path: results/
+          retention-days: 30
