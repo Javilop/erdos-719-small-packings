@@ -1,5 +1,6 @@
 """Exercise the local proof search with deliberately weakened tables."""
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -30,7 +31,10 @@ with tempfile.TemporaryDirectory() as name:
                        encoding="ascii")
         out = subprocess.run([checker, str(bad), threads], capture_output=True,
                              text=True, timeout=600)
-        if out.returncode != 1 or f"REJECT m={m} " not in out.stderr:
+        # Require exactly one complete line, even with multiple workers.
+        pattern = rf"REJECT m={m} signature=(\d+) level=0, rows(?: \d+){{{m}}}\n"
+        match = re.fullmatch(pattern, out.stderr)
+        if out.returncode != 1 or not match or (m, int(match[1])) not in seen:
             raise SystemExit(f"unexpected outcome for m={m}: {out}")
         print(f"Removal test for m={m} rejected as expected")
 print("PASS. Rejected five incomplete certificates in the local checks.")

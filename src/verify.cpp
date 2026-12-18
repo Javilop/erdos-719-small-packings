@@ -371,12 +371,16 @@ struct Instance {
 void verify(const Family &a, const Graph &g, const Table &t, int m) {
     Instance test(a, t, g, m);
     if (!test.check()) {
+        // Multiple workers can reject at once. Only the first reports, and
+        // no global I/O objects are destroyed while other workers are active.
+        static mutex rejection;
+        const lock_guard<mutex> lock(rejection);
         cerr << "REJECT m=" << m << " signature=" << key(g.score, m) << " level=" << test.h
              << ", rows";
         for (int j = 0; j < m; ++j)
             cerr << " " << a[j];
         cerr << endl;
-        exit(1);
+        std::_Exit(1);  // endl above flushed the complete diagnostic.
     }
 }
 int main(int argc, char **argv) {
